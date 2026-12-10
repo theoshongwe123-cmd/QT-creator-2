@@ -1,0 +1,124 @@
+// M'theo Shongwe
+// Student Number: 64329488
+#include "mainwindow.h"
+#include "shapefactory.h"
+
+//Constructor set ups the enviroment
+//and initializes everything.
+MainWindow::MainWindow(QWidget *parent)
+    : QWidget{parent}
+{
+    //layouts
+    main_layout = new QVBoxLayout();
+    prev_next = new QHBoxLayout();
+    shape_prty_main = new QHBoxLayout();
+    shape_prty_cbox = new QFormLayout();
+    shape_prty_sbox = new QFormLayout();
+
+    //buttons
+    create = new QPushButton("create");
+    next = new QPushButton("next");
+    prev = new QPushButton("previous");
+
+    //combo box
+    shape_box = new QComboBox();
+    pen_colour_box = new QComboBox();
+    fill_colour_box = new QComboBox();
+
+    //spine- box
+    width_sbox = new QSpinBox();
+    property_1_sbox = new QSpinBox();
+    property_2_sbox = new QSpinBox();
+    property_2_sbox->hide();
+
+    //labels
+    shape_label = new QLabel("Shape");
+    fill_colour_label = new QLabel("Fill colour");
+    pen_colour_label = new QLabel("Pen colour");
+    width_label = new QLabel("Width");
+    property_1_label = new QLabel("Property 1");
+    property_2_label = new QLabel("Property 2");
+
+    //renderer
+    render = new ShapeRender();
+
+    resize(800,700);
+    setupMainLayout();
+
+    connect(create,&QPushButton::clicked,this,&MainWindow::createShape);
+    connect(shape_box,&QComboBox::currentTextChanged,this,&MainWindow::hideAndShowProperty);
+}
+
+//Sets up the main layout
+void MainWindow::setupMainLayout()
+{
+    setupNextPrevLayout();
+    setupShapeMainLayout();
+    main_layout->addWidget(render);
+    main_layout->addWidget(create);
+    main_layout->addLayout(shape_prty_main);
+    main_layout->addLayout(prev_next);
+    setLayout(main_layout);
+}
+
+//Set ups the layout with next and prev buttons
+void MainWindow::setupNextPrevLayout()
+{
+    prev_next->addWidget(prev);
+    prev_next->addWidget(next);
+}
+
+//Sets up the layout with the shape properties and type
+void MainWindow::setupShapeMainLayout()
+{
+    setupCbox();
+    shape_prty_cbox->addRow(shape_label,shape_box);
+    shape_prty_cbox->addRow(pen_colour_label,pen_colour_box);
+    shape_prty_cbox->addRow(fill_colour_label,fill_colour_box);
+
+    shape_prty_sbox->addRow(width_label,width_sbox);
+    shape_prty_sbox->addRow(property_1_label,property_1_sbox);
+    shape_prty_sbox->addRow(property_2_label,property_2_sbox);
+
+    shape_prty_main->addLayout(shape_prty_cbox);
+    shape_prty_main->addLayout(shape_prty_sbox);
+}
+
+//Loads the shape types and colours into the combo box
+void MainWindow::setupCbox()
+{
+    QStringList colours;
+    QStringList shapes;
+    shapes = {"Circle","Ellipse","Rectangle","Square"};
+    colours = {"Black","Blue","Green","Yellow","Red"};
+    shape_box->addItems(shapes);
+    pen_colour_box->addItems(colours);
+    fill_colour_box->addItems(colours);
+}
+
+//called when create button is pressed
+//and creates a new shape based on the
+//properties and displays it on the screen
+void MainWindow::createShape()
+{
+    QStringList shape_properties;
+    shape_properties.append(shape_box->currentText());
+    shape_properties.append(fill_colour_box->currentText());
+    shape_properties.append(pen_colour_box->currentText());
+    shape_properties.append(QString::number(width_sbox->value()));
+    shape_properties.append(QString::number(property_1_sbox->value()));
+    shape_properties.append(QString::number(property_2_sbox->value()));
+    ShapeFactory* fac = new ShapeFactory(this);
+    fac->setList(shape_properties);
+    render->setShape(fac->getShape());
+}
+
+//hides and shows second property based on shape type
+void MainWindow::hideAndShowProperty()
+{
+    if(shape_box->currentText() == "Circle" || shape_box->currentText() == "Square" ){
+        property_2_sbox->hide();
+    }else{
+        property_2_sbox->show();
+    }
+}
